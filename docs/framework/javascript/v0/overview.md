@@ -4,7 +4,7 @@ description: What the core Devtools Kit package provides, the three pieces of co
 order: 10
 ---
 
-A library that grows a devtools panel ends up building the same plumbing every time: a store the library writes into while it runs, a way for a UI to subscribe to that store, and a guarantee that none of it costs anything in production. Devtools Kit supplies that plumbing. Your library supplies what is specific to it: the data it exposes, how that data should look, and any commands the panel can run.
+A library that grows a devtools panel ends up building the same plumbing every time: a store the library writes into while it runs, a way for a UI to subscribe to that store, and a way to disable instrumentation in production. Devtools Kit supplies that plumbing. Your library supplies what is specific to it: the data it exposes, how that data should look, and any commands the panel can run.
 
 The kit never infers your data model, your UI or your commands. You describe your data with schemas, you decide what the panel shows, and you decide where it renders.
 

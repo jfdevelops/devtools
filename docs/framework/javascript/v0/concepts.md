@@ -47,7 +47,9 @@ Each channel carries a `version` field set from `DEVTOOLS_CHANNEL_VERSION`. The 
 
 ## Snapshots and notifications
 
-Every write rebuilds an immutable **snapshot**, `{ entities, events }`. Reading is always current: `getSnapshot()` reflects a write immediately. A snapshot keeps the same object identity until the next change, which is what lets a client skip work.
+Every write rebuilds a **snapshot**, `{ entities, events }`, with new collection and event arrays. Reading is always current: `getSnapshot()` reflects a write immediately. A snapshot keeps the same object identity until the next write, which is what lets a client skip work.
+
+Treat snapshots and their payloads as immutable. The channel does not clone or freeze payloads: an entity or event in an older snapshot still refers to the original object you supplied. Mutating that object can change historical reads without notifying subscribers or recomputing a derived view model. Publish replacement objects through `putEntity` instead. Entities remain until you remove them; only events have a retention cap.
 
 Subscribers are notified later. The channel batches notifications, so several writes in the same tick call each listener once, after a microtask. Code that asserts on a result driven by a subscription needs to wait for that microtask. [Test instrumentation and clients](./guides/testing.md) shows how.
 
