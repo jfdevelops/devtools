@@ -80,7 +80,7 @@ export async function retryRequest(id: string) {
 }
 ```
 
-`execute` is always asynchronous, even when your `execute` function is synchronous. The `isAvailable` check before the call lets a control disable itself. Here nothing runs between the check and the call, so the `catch` handles the error your own function threw. The `UnavailableActionError` branch matters when the check and the call are separated in time, for example when a button is clicked later.
+`execute` always returns a promise, even when your adapter's `execute` function is synchronous. The `isAvailable` check before the call lets a control disable itself, but `execute` checks availability again. Handle rejection even after a successful availability check.
 
 ## Tell unavailable from failed
 
@@ -92,6 +92,8 @@ export async function retryRequest(id: string) {
 | The original error | The action ran and failed. A synchronous throw and a rejected promise both arrive as the error your code produced. |
 
 That separation lets your UI show "not available" differently from "it broke". The kit does not catch domain errors for you, so always handle both.
+
+Keep `available` synchronous, side-effect free and safe to call while rendering. If it throws, `isAvailable` throws synchronously and `execute` rejects with that same error before running the command. Such a failure does not become an `UnavailableActionError`.
 
 ## Keep controls in step with availability
 

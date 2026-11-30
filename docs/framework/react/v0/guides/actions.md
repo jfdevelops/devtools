@@ -8,6 +8,8 @@ Actions are typed commands your inspector sends back to your library. This guide
 
 It uses `requestActions` and `RequestActions` from [Add typed actions](../../../javascript/v0/guides/actions.md). A contract maps action names to function types, and an adapter supplies an `execute` function, and optionally `available`, for each name. The guide also uses the `requestClient` from [Connect an existing store](../../../javascript/v0/guides/external-stores.md#create-a-client). Actions work with the provider and the headless primitives. `DevtoolsStandalone` takes an `actions` prop and passes it to its own provider, so its tabs can call actions too; see [Let tabs call actions](./standalone-panel.md#let-tabs-call-actions).
 
+The examples import from `/headless` to avoid importing the styled presets. `DevtoolsProvider`, `UnavailableActionError`, `useDevtoolsActions`, and `useDevtoolsViewModel` are also exported from `@jfdevelops/devtools-kit-react`; that root import works here too. See [Choose an import path](../installation.md#choose-an-import-path).
+
 In this guide you will:
 
 - Pass the adapter to the provider.
@@ -44,11 +46,13 @@ import { useState } from 'react';
 import {
   UnavailableActionError,
   useDevtoolsActions,
+  useDevtoolsViewModel,
 } from '@jfdevelops/devtools-kit-react/headless';
 import type { RequestActions } from './request-actions';
 
 export function RetryButton({ id }: { id: string }) {
   const actions = useDevtoolsActions<RequestActions>();
+  useDevtoolsViewModel();
   const [message, setMessage] = useState('');
 
   async function retry() {
@@ -82,7 +86,9 @@ export function RetryButton({ id }: { id: string }) {
 
 ## Re-render when availability changes
 
-The kit does not watch `available`, so a component that calls `isAvailable` only updates when it renders again. See [Keep controls in step with availability](../../../javascript/v0/guides/actions.md#keep-controls-in-step-with-availability) for how to trigger that.
+The kit does not watch `available`. `useDevtoolsActions` reads the action client from context; it does not subscribe to the source. The button above also calls `useDevtoolsViewModel` so it rerenders when the provider's view model changes, even though it does not display that value.
+
+When availability changes, publish a new source snapshot and make sure the selected view model changes identity too. A notification with an unchanged view model does not trigger a React update. In this example, `setPaused` from the core actions guide changes a variable only; it does not publish a request-store update. In your integration, include availability state in the source and its selected view model, or manage it with React state. See [Keep controls in step with availability](../../../javascript/v0/guides/actions.md#keep-controls-in-step-with-availability).
 
 ## Without an adapter, every action is unavailable
 

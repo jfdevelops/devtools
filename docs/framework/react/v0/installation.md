@@ -48,6 +48,22 @@ bun add @jfdevelops/devtools-kit-react
 
 If the devtools package only renders the panel, you can import everything it needs from `@jfdevelops/devtools-kit-react`, which re-exports the whole core API (see [Core exports](./plugins/react.md#core-exports)). The instrumented library still imports `@jfdevelops/devtools-kit` directly.
 
+## Choose an import path
+
+Use `@jfdevelops/devtools-kit-react` for providers, hooks, headless primitives, hosts, and styled panels. Building a custom UI does not require the `/headless` entry point. For example, all three exports below are available from the root:
+
+```ts
+import {
+  UnavailableActionError,
+  useDevtoolsActions,
+  useDevtoolsViewModel,
+} from '@jfdevelops/devtools-kit-react';
+```
+
+`@jfdevelops/devtools-kit-react/headless` is an optional entry point that exports the same providers, hooks, primitives, and hosts without importing the styled presets or their CSS strings. Custom-panel examples use it to keep that dependency boundary explicit; you can use the root import for those React APIs instead. Importing the root does not inject styles by itself: the styled components inject them when rendered, unless you disable injection.
+
+Choose the root when you need `DevtoolsPanel`, `DevtoolsStandalone`, tab factories, or CSS strings; `/headless` does not export them. Both entry points re-export the entire core API, as listed in the [React package reference](./plugins/react.md#core-exports). They are interchangeable for the shared APIs. Final bundle contents depend on your bundler's tree shaking.
+
 ## Requirements
 
 The React package has two peer dependencies, `react` and `react-dom`, both version 18 or later. For Node.js, module formats and TypeScript, see [Requirements](../../javascript/v0/installation.md#requirements).

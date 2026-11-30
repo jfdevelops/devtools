@@ -90,7 +90,7 @@ Creating the store reads nothing. Its value is `defaultValue` until you call `re
 | `set(value)` | Writes `serialize(value)` to storage, and notifies if the value changed. |
 | `reset()` | Removes the key, restores the default and always notifies. |
 
-Notifications are synchronous, unlike the channel's. "Changed" means a different value under `Object.is`, so setting the same object again does nothing.
+Notifications are synchronous, unlike the channel's. "Changed" means a different value under `Object.is`. Calling `set` with the same object still serializes and writes it to storage, but does not notify subscribers. Use a replacement value when a preference changes.
 
 ## Keep windows in sync
 
@@ -102,7 +102,8 @@ import { layoutKey, layoutPreference } from './layout-preference';
 
 export function syncLayoutAcrossWindows() {
   function onStorage(event: StorageEvent) {
-    if (event.key === layoutKey) {
+    if (event.storageArea === window.localStorage &&
+        (event.key === layoutKey || event.key === null)) {
       layoutPreference.refresh();
     }
   }
@@ -114,6 +115,8 @@ export function syncLayoutAcrossWindows() {
 ```
 
 Call the returned function when you no longer need the sync, for example when you tear down your UI.
+
+The storage-area check ignores writes to another storage backend with the same key. A `null` key represents `localStorage.clear()`, so refreshing then restores the default when your saved key has been removed. Storage events arrive in other documents, not in the window that made the write; local calls to `set` and `reset` already notify this store's subscribers.
 
 ## What to persist
 

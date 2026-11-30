@@ -25,6 +25,8 @@ The kit assumes three pieces of code, described in full under [Three roles](../.
 | `@jfdevelops/devtools-kit-react` | The provider and hooks, the headless primitives, the styled presets (`DevtoolsStandalone` and `DevtoolsPanel`), and the whole core API re-exported. | You want a working floating panel quickly, or an inline tabbed panel. |
 | `@jfdevelops/devtools-kit-react/headless` | The provider and hooks, the headless primitives and the portal and Shadow DOM hosts, plus the whole core API. No presets and no CSS. | You are composing your own panel, or rendering inside another devtools host. |
 
+The root entry also supports custom UI: `/headless` is optional, not a requirement for using the hooks or primitives. Examples use `/headless` to avoid importing the styled preset modules. See [Choose an import path](./installation.md#choose-an-import-path) for equivalent imports, style behavior, and the exports that differ.
+
 ## Two ways to get data in
 
 You can record data into the kit's channel with [Instrument a library](../../javascript/v0/guides/instrument-a-library.md), or wrap a store you already have with [Connect an existing store](../../javascript/v0/guides/external-stores.md). Either gives you a client to render, and [Inspect an existing store in React](./guides/external-stores.md) shows the React side of the second path.

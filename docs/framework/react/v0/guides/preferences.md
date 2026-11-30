@@ -47,7 +47,8 @@ export function PersistedPanel() {
     layoutPreference.refresh();
 
     function onStorage(event: StorageEvent) {
-      if (event.key === layoutKey) {
+      if (event.storageArea === window.localStorage &&
+          (event.key === layoutKey || event.key === null)) {
         layoutPreference.refresh();
       }
     }

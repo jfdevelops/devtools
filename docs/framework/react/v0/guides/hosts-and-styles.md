@@ -107,7 +107,7 @@ The kit exports `PANEL_CSS` and `CHROME_CSS` as strings so you can place them yo
 
 ## Use a content security policy
 
-A policy that restricts inline styles needs a nonce. Every place the kit writes a `<style>` accepts a `nonce`: `DevtoolsPanel`, `DevtoolsStandalone` and `DevtoolsShadowHost`. Pass the nonce your server issued for the page.
+If your policy allows inline styles with a nonce, pass the nonce your server issued for the page. Every place the kit writes a `<style>` accepts a `nonce`: `DevtoolsPanel`, `DevtoolsStandalone` and `DevtoolsShadowHost`.
 
 The `css` props of `DevtoolsShadowHost` and `DevtoolsStandalone` both write an inline `<style>` with your `nonce`, so they need the same policy allowance as the built-in styles.
 
@@ -136,6 +136,9 @@ export function LinkedStylesPanel({ container }: { container: HTMLElement | null
 ```
 
 Here `/devtools-panel.css` is a file you serve with the contents of `PANEL_CSS`. `DevtoolsStandalone` renders no children of its own, so it cannot load a stylesheet file. See [Load and theme styles](./standalone-panel.md#load-and-theme-styles) for the preset.
+
+
+Stylesheet delivery is only part of CSP support: components using a `style` prop, such as a positioned geometry host, also need to meet your policy's rules for style attributes.
 
 ## Server rendering
 
